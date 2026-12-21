@@ -94,6 +94,35 @@ inputs:
     required: false
     default: gitops@neptune.net.au
 
+# A composite action: it runs on the runner itself, with yq, pybump and
+# helm-docs fetched by run.sh from their releases and checked against pinned
+# checksums. As a Docker action the runner built an image at every job start,
+# from a GitHub-hosted runner's shared address, and the registries refused the
+# base image: Docker Hub on 2026-12-16 ("429 too many failed login attempts"),
+# then Amazon ECR Public on 2026-12-21 ("429 Too Many Requests: Data limit
+# exceeded"). Now nothing is pulled from a registry.
+#
+# The inputs reach entrypoint.sh as the INPUT_* variables a Docker action got,
+# through env: never in the script's text.
 runs:
-  using: docker
-  image: Dockerfile
+  using: composite
+  steps:
+    - name: Set the image tag
+      shell: bash
+      env:
+        INPUT_VALUES_FILES: ${{ inputs.values_files }}
+        INPUT_TAG_KEYS: ${{ inputs.tag_keys }}
+        INPUT_TAG_VALUE: ${{ inputs.tag_value }}
+        INPUT_BUMP_LEVEL: ${{ inputs.bump_level }}
+        INPUT_HELM_DOCS: ${{ inputs.helm_docs }}
+        INPUT_COMMIT_BRANCH: ${{ inputs.commit_branch }}
+        INPUT_COMMIT_TAG: ${{ inputs.commit_tag }}
+        INPUT_COMMIT_MESSAGE: ${{ inputs.commit_message }}
+        INPUT_COMMIT_AND_PUSH: ${{ inputs.commit_and_push }}
+        INPUT_FORCE: ${{ inputs.force }}
+        INPUT_COMMIT_OPTIONS: ${{ inputs.commit_options }}
+        INPUT_VERBOSE: ${{ inputs.verbose }}
+        INPUT_DRY: ${{ inputs.dry }}
+        INPUT_GIT_USER_NAME: ${{ inputs.git_user_name }}
+        INPUT_GIT_USER_EMAIL: ${{ inputs.git_user_email }}
+      run: '"$GITHUB_ACTION_PATH/run.sh"'

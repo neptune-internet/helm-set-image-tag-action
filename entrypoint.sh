@@ -22,7 +22,9 @@ IFS=', ' read -r -a INPUT_VALUES_FILES_ARR <<< "$INPUT_VALUES_FILES"
 # address https://ubuntu.com/security/CVE-2022-24765.
 # In essence, git changed how it executes on multi-user machine/situations, and
 # fails when the  directory is owned by a different user than the one executing.
-git config --global --add safe.directory /github/workspace;
+# As a composite action the workspace is the runner's checkout, not the
+# container's /github/workspace.
+git config --global --add safe.directory "${GITHUB_WORKSPACE:-/github/workspace}";
 
 if [ "${INPUT_FORCE}" == "true" ]; then
   FORCE_OPT="--force"
