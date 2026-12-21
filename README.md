@@ -5,6 +5,16 @@ point to the most recent releases of your application (ie, a Docker Image Tag)
 and rev your Helm Chart accordingly. The goal is to create a continuous
 delivery process that is entirely Git based.
 
+## How it runs (Neptune's copy)
+
+A composite action, run on the runner itself: `run.sh` fetches yq 4.33.3,
+helm-docs 1.11.3 and pybump 1.14.6, checks the two binaries against the
+checksums in it, and runs `entrypoint.sh`. It used to be a Docker action,
+which built an image at every job start, and the registries refused the base
+image from GitHub's shared runner addresses (Docker Hub on 2026-12-16, Amazon
+ECR Public on 2026-12-21). It needs a Linux runner with bash, curl, git and
+python3, as `ubuntu-latest` has.
+
 ## Basic Flow
 
 The general idea here is that a human being decides to release a new version of
